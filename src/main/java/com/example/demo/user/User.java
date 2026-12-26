@@ -17,6 +17,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "users")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+// 사용자 기본 정보와 BCrypt 해시 비밀번호를 저장하는 JPA 엔티티입니다.
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,6 +29,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
+    // 컬럼명은 password지만 실제 값은 원문이 아닌 BCrypt 해시입니다.
     @Column(name = "password", nullable = false, length = 60)
     private String password;
 

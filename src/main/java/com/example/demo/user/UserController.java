@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/users")
+// 사용자 CRUD HTTP 요청을 받아 서비스 계층에 전달합니다.
 public class UserController {
     private final UserService userService;
 
