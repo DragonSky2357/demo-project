@@ -27,6 +27,9 @@ Spring Boot 3.5, Java 21, Gradle, MySQL, Lombok, Bean Validation 기반 사용�
 ```json
 {
   "name": "홍길동",
-  "email": "gildong@example.com"
+  "email": "gildong@example.com",
+  "password": "change-this-password"
 }
 ```
+
+비밀번호는 BCrypt 해시로 저장하며 응답 JSON에는 포함하지 않습니다. 생성과 전체 수정(`PUT`) 모두 이름, 이메일, 비밀번호를 받습니다.

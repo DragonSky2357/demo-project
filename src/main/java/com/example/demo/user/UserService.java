@@ -2,6 +2,7 @@ package com.example.demo.user;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,9 +11,11 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class UserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -20,7 +23,8 @@ public class UserService {
         if (userRepository.existsByEmail(request.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
         }
-        return UserResponse.from(userRepository.save(new User(request.name(), request.email())));
+        String passwordHash = passwordEncoder.encode(request.password());
+        return UserResponse.from(userRepository.save(new User(request.name(), request.email(), passwordHash)));
     }
 
     public UserResponse get(Long id) {
@@ -39,7 +43,7 @@ public class UserService {
                 .ifPresent(existing -> {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다.");
                 });
-        user.update(request.name(), request.email());
+        user.update(request.name(), request.email(), passwordEncoder.encode(request.password()));
         return UserResponse.from(user);
     }
 
