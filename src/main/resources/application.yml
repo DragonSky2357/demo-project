@@ -17,7 +17,7 @@ server:
   port: ${SERVER_PORT:8080}
 app:
   jwt:
-    secret: ${JWT_SECRET}
+    secret: 'EWnohNcyf2g8o5Sdjl/lP/nmIzZ3OwCkGIkXPNbBsB4='
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
 logging:
   level:
