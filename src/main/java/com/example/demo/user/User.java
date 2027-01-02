@@ -23,6 +23,9 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "username", nullable = false, length = 100)
+    private String username;
+
     @Column(nullable = false, length = 100)
     private String name;
 
@@ -41,7 +44,8 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    public User(String name, String email, String password) {
+    public User(String username, String name, String email, String password) {
+        this.username = username;
         this.name = name;
         this.email = email;
         this.password = password;
