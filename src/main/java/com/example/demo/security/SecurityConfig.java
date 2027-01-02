@@ -68,9 +68,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(authorize -> authorize
-                        // 로그인과 회원가입은 토큰이 없는 사용자도 호출할 수 있습니다.
+                        // 로그인과 별도 회원가입 경로만 토큰 없이 호출할 수 있습니다.
                         .requestMatchers("/api/auth/login").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/users").permitAll()
+                        .requestMatchers("/api/auth/register").permitAll()
                         // 그 외 API는 유효한 Bearer JWT가 있어야 호출할 수 있습니다.
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
