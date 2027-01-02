@@ -26,7 +26,7 @@ public class UserService {
         }
         // 평문 비밀번호는 저장하지 않고 BCrypt 해시만 엔티티에 전달합니다.
         String passwordHash = passwordEncoder.encode(request.password());
-        return UserResponse.from(userRepository.save(new User(request.userName() ,request.name(), request.email(), passwordHash)));
+        return UserResponse.from(userRepository.save(new User(request.username() ,request.name(), request.email(), passwordHash)));
     }
 
     public UserResponse get(Long id) {
