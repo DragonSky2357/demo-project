@@ -2,6 +2,7 @@ package com.example.demo.security;
 
 import com.example.demo.user.UserRepository;
 import java.util.Base64;
+import java.util.Collection;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.core.convert.converter.Converter;
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -17,6 +19,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -25,7 +28,6 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
@@ -78,13 +80,20 @@ public class SecurityConfig {
     }
 
     private Converter<Jwt, ? extends AbstractAuthenticationToken> jwtAuthenticationConverter() {
-        // JWT의 roles 클레임을 Spring Security 권한으로 변환합니다.
+        // JWT roles를 권한으로 옮기고, 컨트롤러에서 주입할 LoginUser principal을 만듭니다.
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        // AuthService가 발급하는 roles 클레임에서 권한을 읽습니다.
         authoritiesConverter.setAuthoritiesClaimName("roles");
+        // 클레임 값에 ROLE_ 접두사가 이미 들어 있으므로 자동 접두사를 끕니다.
         authoritiesConverter.setAuthorityPrefix("");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
-        return converter;
+        return jwt -> {
+            // JWT 검증이 끝난 뒤 권한 목록을 principal 토큰에 연결합니다.
+            Collection<GrantedAuthority> authorities = authoritiesConverter.convert(jwt);
+            // sub에 저장된 이메일을 MVC의 @AuthenticationPrincipal에서 받을 객체로 감쌉니다.
+            LoginUser loginUser = new LoginUser(jwt.getSubject());
+            // 검증된 토큰의 principal과 권한을 인증 완료 상태로 반환합니다.
+            return new UsernamePasswordAuthenticationToken(loginUser, null, authorities);
+        };
     }
 
     @Bean
