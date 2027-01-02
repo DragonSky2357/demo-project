@@ -18,12 +18,13 @@ $env:JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberG
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/api/users` | 사용자 생성 |
+| POST | `/api/users` | JWT 인증 후 사용자 생성 |
 | GET | `/api/users` | 사용자 목록 |
 | GET | `/api/users/{id}` | 사용자 조회 |
 | PUT | `/api/users/{id}` | 사용자 수정 |
 | DELETE | `/api/users/{id}` | 사용자 삭제 |
 | POST | `/api/auth/login` | 이메일과 비밀번호로 로그인 후 JWT 발급 |
+| POST | `/api/auth/register` | 공개 회원가입 |
 
 요청 JSON 예시:
 
@@ -46,4 +47,4 @@ Content-Type: application/json
 {"email":"gildong@example.com","password":"change-this-password"}
 ```
 
-응답의 `accessToken`을 보호된 API 요청에 `Authorization: Bearer <accessToken>` 헤더로 전달합니다. 사용자 생성(`POST /api/users`)과 로그인은 공개되어 있고, 나머지 API는 인증이 필요합니다. 기본 토큰 만료 시간은 3600초이며 `JWT_EXPIRATION_SECONDS`로 바꿀 수 있습니다.
+응답의 `accessToken`을 보호된 API 요청에 `Authorization: Bearer <accessToken>` 헤더로 전달합니다. 회원가입(`POST /api/auth/register`)과 로그인은 공개되어 있고, `POST /api/users`를 포함한 사용자 CRUD API는 모두 인증이 필요합니다. 기본 토큰 만료 시간은 3600초이며 `JWT_EXPIRATION_SECONDS`로 바꿀 수 있습니다.
